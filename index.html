@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield — Check suspicious SMS and messages for scam signs | Nayon Ahamed (NayonCodeX)</title>
+<meta name="description" content="Paste a suspicious SMS, email or social message to spot OTP theft, fake prizes and pressure tactics locally. Free Bangla/English security education PWA by Nayon Ahamed (NayonCodeX).">
+<meta name="theme-color" content="#070b16"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Bengali',sans-serif;background:#070b16;color:#eef2ff;line-height:1.55}
+.wrap{max-width:920px;margin:auto;padding:20px 16px 40px}header{text-align:center;padding:28px 10px 8px}
+.logo{font-size:54px}h1{margin:4px 0;font-size:clamp(32px,7vw,52px)}h2{margin-top:28px}.tag{color:#aeb9d6;font-size:18px}
+.card{background:#10182e;border:1px solid #26345c;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+textarea,select,input{width:100%;background:#0a1020;color:#fff;border:1px solid #33477c;border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:150px}button{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+button.ghost{background:#1b2747}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.score{font-size:52px;font-weight:900}
+.good{color:#34d399}.warn{color:#fbbf24}.bad{color:#fb7185}.muted{color:#aeb9d6}.finding{border-left:5px solid #64748b;background:#0a1020;border-radius:10px;padding:10px 12px;margin:9px 0}
+.finding.good{border-color:#34d399}.finding.warn{border-color:#fbbf24}.finding.bad{border-color:#fb7185}
+pre{white-space:pre-wrap;word-break:break-word;background:#050914;border-radius:12px;padding:14px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.mini{background:#0a1020;border-radius:14px;padding:14px}
+label{display:block;margin:10px 0 4px;font-weight:650}footer{text-align:center;color:#93a4c9;margin-top:34px}a{color:#7dd3fc}
+.badge{display:inline-block;background:#172554;border:1px solid #2563eb;border-radius:999px;padding:3px 11px;margin:3px}
+</style></head><body><main class="wrap">
+<header><div class="logo">🛡️</div><h1>ScamShield</h1><p class="tag">সন্দেহজনক SMS/মেসেজ প্রতারণা কিনা যাচাই করুন<br>Check suspicious SMS and messages for scam signs</p>
+<span class="badge">🔒 100% local / লোকাল</span><span class="badge">🇧🇩 Bangla + English</span><span class="badge">📱 Installable PWA</span></header>
+
+<section class="card"><h2>১) সন্দেহজনক মেসেজ পেস্ট করুন</h2>
+<p class="muted">লিংকে ক্লিক না করে শুধু লেখাটা কপি করে দিন। OTP/PIN নিজে এখানে লিখবেন না। বিশ্লেষণ শুধু এই ডিভাইসেই হয়।</p>
+<textarea id="input" placeholder="যেমন: অভিনন্দন! আপনি পুরস্কার জিতেছেন…"></textarea>
+<div class="row"><button onclick="run()">🔍 যাচাই করুন / Check</button>
+<button class="ghost" onclick="sample()">নমুনা / Sample</button>
+<button class="ghost" onclick="copyReport()">📋 রিপোর্ট কপি</button></div></section>
+<section class="card" id="result" hidden></section>
+<section class="card"><h2>✅ সন্দেহ হলে যা করবেন</h2><div class="grid">
+<div class="mini"><strong>১. থামুন</strong><br>তাড়াহুড়ো করলেই ভুল হয় — প্রতারক সেটাই চায়।</div>
+<div class="mini"><strong>২. অফিসিয়াল অ্যাপ খুলুন</strong><br>মেসেজের লিংক নয়, নিজে অফিসিয়াল অ্যাপ/নম্বরে যাচাই করুন।</div>
+<div class="mini"><strong>৩. OTP/PIN কখনো নয়</strong><br>ব্যাংক/bKash/Nagad কখনো OTP বা PIN চায় না।</div>
+<div class="mini"><strong>৪. ব্লক ও রিপোর্ট</strong><br>নম্বর/অ্যাকাউন্ট ব্লক করে প্ল্যাটফর্মে রিপোর্ট করুন।</div></div></section>
+
+<section class="card"><h2>ℹ️ About / Credit</h2><p>Made by <strong>Nayon Ahamed (NayonCodeX)</strong> — defensive security education for everyone. কোনো তথ্য সার্ভারে পাঠানো হয় না; সব বিশ্লেষণ আপনার ডিভাইসেই হয়।</p>
+<p><a href="https://github.com/NayonCodeX">GitHub: NayonCodeX</a> · <a href="https://www.facebook.com/profile.php?id=100090252753097">Facebook: Nayon Ahamed</a></p></section>
+<footer>ScamShield · Version v1.0.0 · Made by Nayon Ahamed (NayonCodeX)</footer>
+</main><script>
+function analyzeMessage(raw){
+ var text=String(raw||"").trim(),f=[],risk=0;
+ function add(level,title,detail,pts){f.push({level:level,title:title,detail:detail});risk+=pts;}
+ if(!text)return{title:"ScamShield",score:0,verdict:"মেসেজ পেস্ট করুন / Paste a message first",findings:[{level:"warn",title:"খালি ইনপুট",detail:"সন্দেহজনক মেসেজের লেখা পেস্ট করুন।"}]};
+ var t=text.toLowerCase();
+ if(/(otp|pin|password|পাসওয়ার্ড|ওটিপি|পিন).{0,40}(share|send|tell|দিন|পাঠান|বলুন|জানান)|(share|send|tell|দিন|পাঠান).{0,40}(otp|pin|password|ওটিপি|পিন)/i.test(text))
+   add("bad","OTP/PIN চাওয়া হচ্ছে ❌","কেউ OTP/PIN চাইলে সেটা প্রায় নিশ্চিত প্রতারণা। কখনো দেবেন না।",45);
+ if(/(won|winner|prize|lottery|gift|bonus|free money|পুরস্কার|জিতেছেন|লটারি|উপহার|ফ্রি টাকা)/i.test(text))
+   add("bad","পুরস্কার/ফ্রি টাকার লোভ ❌","না খেলে পুরস্কার জেতা যায় না — এটি ক্লাসিক প্রতারণা।",30);
+ if(/(urgent|immediately|within \d+ (hour|minute)|account (will be )?(blocked|suspended|closed)|জরুরি|এখনই|বন্ধ হয়ে যাবে|ব্লক হয়ে যাবে)/i.test(text))
+   add("warn","তাড়াহুড়ো/ভয় দেখানো","সময়সীমা ও অ্যাকাউন্ট বন্ধের ভয় দেখিয়ে ভাবার সময় কেড়ে নেওয়া হয়।",20);
+ if(/https?:\/\/|www\.|bit\.ly|tinyurl|cutt\.ly/i.test(text))
+   add("warn","মেসেজে লিংক আছে","লিংকে ক্লিক না করে LinkShield দিয়ে যাচাই করুন, অফিসিয়াল অ্যাপ নিজে খুলুন।",20);
+ if(/(bkash|nagad|rocket|bank|ব্যাংক|বিকাশ|নগদ)/i.test(text)&&/(verify|update|confirm|যাচাই|আপডেট|নিশ্চিত করুন)/i.test(text))
+   add("warn","ব্র্যান্ডের নামে যাচাই চাওয়া","আসল প্রতিষ্ঠান মেসেজের লিংকে যাচাই করতে বলে না।",20);
+ if(/(advance|registration fee|processing fee|আগে টাকা|অগ্রিম|ফি পাঠান)/i.test(text))
+   add("bad","আগে টাকা/ফি চাওয়া ❌","চাকরি/পুরস্কার/লোনের আগে ফি চাওয়া প্রতারণার বড় লক্ষণ।",30);
+ if(/(nid|জাতীয় পরিচয়|card number|কার্ড নম্বর|cvv|date of birth|জন্ম তারিখ)/i.test(text))
+   add("warn","ব্যক্তিগত তথ্য চাওয়া","NID/কার্ডের তথ্য অচেনা মেসেজে দেবেন না।",20);
+ if(!f.length)add("good","বড় সতর্ক সংকেত পাওয়া যায়নি","তবু অচেনা প্রেরকের লিংক/অনুরোধে সতর্ক থাকুন — এই যাচাই ১০০% নিশ্চয়তা নয়।",0);
+ var score=Math.max(0,Math.min(100,100-risk));
+ return{title:"ScamShield",score:score,verdict:score>=75?"তুলনামূলক নিরাপদ — তবু যাচাই করুন / Looks safer, still verify":(score>=45?"সতর্ক হোন / Be careful":"প্রতারণা মনে হচ্ছে — সাড়া দেবেন না / Looks like a scam, do not respond"),findings:f};
+}
+function run(){renderResult(analyzeMessage(document.getElementById("input").value));}
+function sample(){document.getElementById("input").value="Congratulations! You won a prize. Send your OTP now, account will be blocked within 2 hours: http://bit.ly/claim";run();}
+if(typeof module!=="undefined")module.exports={analyzeMessage:analyzeMessage};
+
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function renderResult(r){
+ var el=document.getElementById("result");
+ var cls=r.score>=75?"good":(r.score>=45?"warn":"bad");
+ var html='<div class="score '+cls+'">'+r.score+'/100</div><p><strong>'+esc(r.verdict)+'</strong></p>';
+ html+=r.findings.map(function(f){return '<div class="finding '+f.level+'"><strong>'+esc(f.title)+'</strong><br>'+esc(f.detail)+'</div>';}).join("");
+ el.innerHTML=html; el.hidden=false;
+ window._lastReport=r.title+" score: "+r.score+"/100\n"+r.verdict+"\n\n"+r.findings.map(function(f){return "- "+f.title+": "+f.detail;}).join("\n");
+}
+function copyReport(){if(window._lastReport&&navigator.clipboard)navigator.clipboard.writeText(window._lastReport);}
+if(typeof document!=="undefined"&&"serviceWorker" in navigator){
+ var hadController=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register("./sw.js").then(function(reg){
+  function check(){reg.update().catch(function(){});}
+  check(); setInterval(check,3600000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
+ }).catch(function(){});
+ navigator.serviceWorker.addEventListener("controllerchange",function(){
+  if(hadController&&!sessionStorage.getItem("sw-reloaded")){sessionStorage.setItem("sw-reloaded","1");location.reload();}
+ });
+}
+</script></body></html>
